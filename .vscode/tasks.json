@@ -10,7 +10,7 @@
           "args": ["/d", "/c"]
         }
       },
-      "command": "(where rustc >nul 2>nul || set \"PATH=%USERPROFILE%\\.cargo\\bin;%PATH%\") && if not exist \"${workspaceFolder}\\target\" mkdir \"${workspaceFolder}\\target\" && rustc --crate-name main \"${file}\" -o \"${workspaceFolder}\\target\\active_run.exe\" && \"${workspaceFolder}\\target\\active_run.exe\"",
+      "command": "(where rustc >nul 2>nul || set \"PATH=%USERPROFILE%\\.cargo\\bin;%PATH%\") && (if not exist \"${workspaceFolder}\\target\" mkdir \"${workspaceFolder}\\target\") && rustc --crate-name main \"${file}\" -o \"${workspaceFolder}\\target\\active_run.exe\" && \"${workspaceFolder}\\target\\active_run.exe\"",
       "group": {
         "kind": "build",
         "isDefault": true
@@ -49,7 +49,7 @@
           "args": ["/d", "/c"]
         }
       },
-      "command": "(where rustc >nul 2>nul || set \"PATH=%USERPROFILE%\\.cargo\\bin;%PATH%\") && if not exist \"${workspaceFolder}\\target\" mkdir \"${workspaceFolder}\\target\" && rustc -g --crate-name main \"${file}\" -o \"${workspaceFolder}\\target\\active_run.exe\"",
+      "command": "(where rustc >nul 2>nul || set \"PATH=%USERPROFILE%\\.cargo\\bin;%PATH%\") && (if not exist \"${workspaceFolder}\\target\" mkdir \"${workspaceFolder}\\target\") && rustc -g --crate-name main \"${file}\" -o \"${workspaceFolder}\\target\\active_run.exe\"",
       "group": "build",
       "presentation": {
         "reveal": "silent",

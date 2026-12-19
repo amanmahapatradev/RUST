@@ -3,7 +3,7 @@
   "code-runner.saveFileBeforeRun": true,
   "code-runner.clearPreviousOutput": true,
   "code-runner.executorMap": {
-    "rust": "cd /d \"$dir.\" && (where rustc >nul 2>nul || set \"PATH=%USERPROFILE%\\.cargo\\bin;%PATH%\") && if not exist target mkdir target && rustc --crate-name main \"$fileName\" -o \"target\\active_run.exe\" && \"target\\active_run.exe\""
+    "rust": "cd /d \"$dir.\" && (where rustc >nul 2>nul || set \"PATH=%USERPROFILE%\\.cargo\\bin;%PATH%\") && (if not exist target mkdir target) && rustc --crate-name main \"$fileName\" -o \"target\\active_run.exe\" && \"target\\active_run.exe\""
   },
   "[rust]": {
     "editor.defaultFormatter": "rust-lang.rust-analyzer",

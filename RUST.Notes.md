@@ -15,14 +15,14 @@
 
 [length , Signed , Unsigned] -> [8,i8,u8], [16,i16,u16], [32,i32,u32], [64,i64,u64], [128,i128,u128], [arch,isize,usize]
 
-|Length|Signed|Unsigned|
-|---|---|---|
-|8|i8|u8|
-|16|i16|u16|
-|32|i32|u32|
-|64|i64|u64|
-|128|i128|u128|
-|arch|isize|usize|
+| Length | Signed | Unsigned |
+| ------ | ------ | -------- |
+| 8      | i8     | u8       |
+| 16     | i16    | u16      |
+| 32     | i32    | u32      |
+| 64     | i64    | u64      |
+| 128    | i128   | u128     |
+| arch   | isize  | usize    |
 
 Default types [Integer] -> i32
 Default types [Float] -> f64
@@ -32,9 +32,11 @@ Default types [Float] -> f64
 -> Architeacture dependent
 -> On 32-bit Architeacture = usize & isize = 32-bit
 -> On 64-bit Architeacture = usize & isize = 64-bit
+
 > Pointer sized Integer typew , matches size of a word in given platform
 
-# Word 
+# Word
+
 -> Processer doesn't read 1byte at a time for memory , reads 1 word at a time
 -> In a 32bit platform word size = 4bytes
 -> In a 64bit platform word size = 8bytes
@@ -42,7 +44,377 @@ Default types [Float] -> f64
 -> usize gives you the guarantee to be always big enough to any pointer or any offset in a data structure
 
 ## Numbers - Float Point
+
 -> f32 - size of 32bits
 -> f64 - size of 64bits
 -> default type = f64
 -> Representation according to IEEE-754 specification
+
+## Boolean Logic & Logical Operators
+
+-> Boolean logic works on `bool` values: `true` (`1`) or `false` (`0`)
+-> Logical operators support **short-circuit evaluation** (`&&` stops if left is `false`; `||` stops if left is `true`)
+
+### Logical Operator Symbols
+
+| Operator | Symbol | Meaning | Example | Result |
+| -------- | ------ | ------- | ------- | ------ |
+| Logical AND | `&&` | `true` only if both sides are `true` | `true && false` | `false` |
+| Logical OR | `\|\|` | `true` if at least one side is `true` | `true \|\| false` | `true` |
+| Logical NOT | `!` | Inverts `true` ↔ `false` | `!true` | `false` |
+
+### Logic Gate Diagrams
+
+```text
+AND (A && B)               OR (A || B)                NOT (!A)
+A ──\                      A ──\                      
+     | AND )── A && B           ) OR )── A || B       A ──|>o── !A
+B ──/                      B ──/                      
+```
+
+### Logical Truth Tables
+
+#### AND (`&&`)
+
+| A | B | A `&&` B |
+| ----- | ----- | -------- |
+| `false` | `false` | `false` |
+| `false` | `true` | `false` |
+| `true` | `false` | `false` |
+| `true` | `true` | `true` |
+
+#### OR (`||`)
+
+| A | B | A `\|\|` B |
+| ----- | ----- | -------- |
+| `false` | `false` | `false` |
+| `false` | `true` | `true` |
+| `true` | `false` | `true` |
+| `true` | `true` | `true` |
+
+#### NOT (`!`)
+
+| A | `!`A |
+| ----- | ---- |
+| `false` | `true` |
+| `true` | `false` |
+
+---
+
+## Bitwise Operators
+
+-> Bitwise operations manipulate individual bits (`0` and `1`) of integer values
+-> Note: Rust uses `!` for Bitwise NOT (not `~`)
+
+### Bitwise Operator Symbols
+
+| Operator | Symbol | Meaning | Example (`u8`) | Result |
+| -------- | ------ | ------- | -------------- | ------ |
+| Bitwise AND | `&` | `1` if both bits are `1` | `0b0101 & 0b0011` | `0b0001` (`1`) |
+| Bitwise OR | `\|` | `1` if either bit is `1` | `0b0101 \| 0b0011` | `0b0111` (`7`) |
+| Bitwise XOR | `^` | `1` if bits are different | `0b0101 ^ 0b0011` | `0b0110` (`6`) |
+| Bitwise NOT | `!` | Flips every bit (`0` ↔ `1`) | `!0b0000_0101_u8` | `0b1111_1010` (`250`) |
+| Left Shift | `<<` | Shifts bits left, fills right with `0` (× 2^n) | `0b0001 << 3` | `0b1000` (`8`) |
+| Right Shift | `>>` | Shifts bits right (÷ 2^n) | `0b1000 >> 2` | `0b0010` (`2`) |
+
+### Bitwise Truth Table
+
+| Bit A | Bit B | `A & B` (AND) | `A \| B` (OR) | `A ^ B` (XOR) | `!A` (NOT A) |
+| :---: | :---: | :-----------: | :-----------: | :-----------: | :----------: |
+| `0` | `0` | `0` | `0` | `0` | `1` |
+| `0` | `1` | `0` | `1` | `1` | `1` |
+| `1` | `0` | `0` | `1` | `1` | `0` |
+| `1` | `1` | `1` | `1` | `0` | `0` |
+
+### Bitwise Operation Diagrams
+
+#### Bit-by-Bit Alignment (`A = 5`, `B = 3`)
+
+```text
+  A = 5  ->  0 1 0 1        A = 5  ->  0 1 0 1        A = 5  ->  0 1 0 1
+  B = 3  ->  0 0 1 1        B = 3  ->  0 0 1 1        B = 3  ->  0 0 1 1
+  ------------------        ------------------        ------------------
+  A & B  ->  0 0 0 1 (1)    A | B  ->  0 1 1 1 (7)    A ^ B  ->  0 1 1 0 (6)
+```
+
+#### Bitwise Shifting (`<<` and `>>`)
+
+```text
+Left Shift (1 << 3 = 8):
+  Before: [0][0][0][0][0][0][0][1]   (1)
+            <<  <<  <<  (shift left by 3, fill right with 0)
+  After:  [0][0][0][0][1][0][0][0]   (8)
+
+Right Shift (8 >> 2 = 2):
+  Before: [0][0][0][0][1][0][0][0]   (8)
+                    >>  >>  (shift right by 2)
+  After:  [0][0][0][0][0][0][1][0]   (2)
+```
+
+-> **Unsigned (`u*`) right shift:** Logical shift — fills left with `0`
+-> **Signed (`i*`) right shift:** Arithmetic shift — fills left with the sign bit (`0` for `+`, `1` for `-`)
+
+---
+
+## All Other Rust Operators
+
+### 1. Arithmetic & Unary Operators
+
+-> Note: Rust does **not** have `++` or `--` increment/decrement operators (use `x += 1` / `x -= 1` instead)
+
+#### Symbols
+
+| Operator | Symbol | Meaning | Example | Result |
+| -------- | ------ | ------- | ------- | ------ |
+| Addition | `+` | Adds two numbers | `1 + 2` | `3` |
+| Subtraction | `-` | Subtracts right from left | `5 - 2` | `3` |
+| Unary Negation | `-` | Negates a signed number or float | `-5` | `-5` |
+| Multiplication | `*` | Multiplies two numbers | `3 * 50` | `150` |
+| Division | `/` | Divides left by right (truncates for integers) | `7 / 2` | `3` |
+| Remainder | `%` | Remainder after division | `7 % 2` | `1` |
+
+#### Diagram (Integer `/` and `%` Breakdown)
+
+```text
+   7 / 2 = 3   (quotient: how many full 2s fit in 7)
+   7 % 2 = 1   (remainder: what is left over)
+
+   [2] + [2] + [2] + [1] = 7
+    └───── 3 ─────┘   └── remainder (1)
+```
+
+#### Outcome Table (Sign & Type Behavior)
+
+| Expression | `a` Sign | `b` Sign | Quotient (`a / b`) | Remainder (`a % b`) |
+| ---------- | -------- | -------- | ------------------ | ------------------- |
+| `7 / 2`, `7 % 2` | `+` | `+` | `+3` | `+1` |
+| `-7 / 2`, `-7 % 2` | `-` | `+` | `-3` | `-1` |
+| `7 / -2`, `7 % -2` | `+` | `-` | `-3` | `+1` |
+| `-7 / -2`, `-7 % -2` | `-` | `-` | `+3` | `-1` |
+
+---
+
+### 2. Comparison (Relational) Operators
+
+-> Always evaluate two values and produce a `bool` (`true` or `false`)
+
+#### Symbols
+
+| Operator | Symbol | Meaning | Example | Result |
+| -------- | ------ | ------- | ------- | ------ |
+| Equal | `==` | Equal to | `5 == 5` | `true` |
+| Not Equal | `!=` | Not equal to | `5 != 3` | `true` |
+| Greater Than | `>` | Strictly greater | `5 > 3` | `true` |
+| Less Than | `<` | Strictly less | `3 < 5` | `true` |
+| Greater or Equal | `>=` | Greater than or equal | `5 >= 5` | `true` |
+| Less or Equal | `<=` | Less than or equal | `3 <= 5` | `true` |
+
+#### Diagram
+
+```text
+   Left (a) ──┐
+              ├──[ ==, !=, <, >, <=, >= ]──▶ bool (true / false)
+   Right (b) ─┘
+```
+
+#### Comparison Truth Table
+
+| Case | Example (`a, b`) | `a == b` | `a != b` | `a < b` | `a <= b` | `a > b` | `a >= b` |
+| ---- | ---------------- | :------: | :------: | :-----: | :------: | :-----: | :------: |
+| `a < b` | `3, 5` | `false` | `true` | `true` | `true` | `false` | `false` |
+| `a == b` | `5, 5` | `true` | `false` | `false` | `true` | `false` | `true` |
+| `a > b` | `7, 5` | `false` | `true` | `false` | `false` | `true` | `true` |
+
+---
+
+### 3. Assignment & Compound Assignment Operators
+
+-> In Rust, assignments return `()` (unit), so chaining `a = b = 1` is not allowed
+-> Compound assignments require the target variable to be `mut`
+
+#### Symbols
+
+| Operator | Symbol | Meaning / Equivalent | Example |
+| -------- | ------ | -------------------- | ------- |
+| Assignment | `=` | Binds, copies, or moves value | `let x = 5;` |
+| Arithmetic Assign | `+=`, `-=`, `*=`, `/=`, `%=` | `x = x <op> y` | `x += 2;` |
+| Bitwise / Shift Assign | `&=`, `\|=`, `^=`, `<<=`, `>>=` | `x = x <op> y` | `x <<= 1;` |
+
+#### Diagram
+
+```text
+   let mut x = 4;      x += 3; (reads x=4, computes 4+3, writes x=7)
+   ┌─────┐             ┌─────┐     +3     ┌─────┐
+   │  4  │  ─────────▶ │  4  │ ─────────▶ │  7  │
+   └─────┘             └─────┘            └─────┘
+```
+
+#### State-Transition Table (Starting with `let mut x = 6;`)
+
+| Statement | Expanded Form | Value Before | Value After |
+| --------- | ------------- | :----------: | :---------: |
+| `x += 2` | `x = x + 2` | `6` | `8` |
+| `x -= 2` | `x = x - 2` | `6` | `4` |
+| `x *= 2` | `x = x * 2` | `6` | `12` |
+| `x /= 2` | `x = x / 2` | `6` | `3` |
+| `x %= 4` | `x = x % 4` | `6` | `2` |
+| `x &= 3` | `x = x & 3` (`0110 & 0011`) | `6` | `2` |
+| `x \|= 1` | `x = x \| 1` (`0110 \| 0001`) | `6` | `7` |
+| `x ^= 3` | `x = x ^ 3` (`0110 ^ 0011`) | `6` | `5` |
+| `x <<= 1` | `x = x << 1` | `6` | `12` |
+| `x >>= 1` | `x = x >> 1` | `6` | `3` |
+
+---
+
+### 4. Range Operators
+
+#### Symbols & Outcome Table
+
+| Syntax | Type | Meaning | Values for `[0, 1, 2, 3, 4]` | Start Included? | End Included? |
+| ------ | ---- | ------- | ---------------------------- | :-------------: | :-----------: |
+| `a..b` | `Range` | Half-open (`a` to `b - 1`) | `1..4` → `1, 2, 3` | Yes | No |
+| `a..=b` | `RangeInclusive` | Closed (`a` through `b`) | `1..=4` → `1, 2, 3, 4` | Yes | Yes |
+| `a..` | `RangeFrom` | From `a` to end | `2..` → `2, 3, 4` | Yes | Open |
+| `..b` | `RangeTo` | From start to `b - 1` | `..3` → `0, 1, 2` | Open | No |
+| `..=b` | `RangeToInclusive` | From start through `b` | `..=3` → `0, 1, 2, 3` | Open | Yes |
+| `..` | `RangeFull` | Full range | `..` → `0, 1, 2, 3, 4` | Open | Open |
+
+#### Diagram
+
+```text
+Index:  [0]──[1]──[2]──[3]──[4]
+1..4  :      [1]──[2]──[3)        (4 excluded)
+1..=4 :      [1]──[2]──[3]──[4]   (4 included)
+2..   :           [2]──[3]──[4]──>
+..3   : [0]──[1]──[2)             (3 excluded)
+```
+
+---
+
+### 5. Borrowing, Reference & Dereference Operators
+
+#### Symbols
+
+| Operator | Symbol | Meaning | Example |
+| -------- | ------ | ------- | ------- |
+| Shared Borrow | `&` | Creates an immutable reference (`&T`) | `let r = &x;` |
+| Mutable Borrow | `&mut` | Creates an exclusive mutable reference (`&mut T`) | `let r = &mut x;` |
+| Dereference | `*` | Accesses the value behind a reference/pointer | `*r += 1;` |
+
+#### Diagram
+
+```text
+Stack:
+  r  [ pointer ] ──────▶  x  [ 10 ]
+       (&x / &mut x)         (*r reads/modifies 10)
+```
+
+#### Borrow Rules Table
+
+| Borrow Type | Syntax | Multiple Allowed at Once? | Can Modify Value? |
+| ----------- | ------ | :-----------------------: | :---------------: |
+| Shared (Immutable) | `&x` | Yes | No |
+| Exclusive (Mutable) | `&mut x` | No (only 1 active) | Yes |
+
+---
+
+### 6. Type Cast Operator (`as`)
+
+#### Symbol
+
+| Operator | Symbol | Meaning | Example |
+| -------- | ------ | ------- | ------- |
+| Primitive Cast | `as` | Explicit numeric/pointer/enum conversion (no implicit numeric widening in Rust) | `38_u8 as u16`, `9.6 as f32` |
+
+#### Diagram
+
+```text
+  Widening (safe):      38_u8  [ 00100110 ] ──(as u16)──▶ [ 00000000 00100110 ]  (38)
+  Narrowing (truncates): 257_u16 [ 00000001 00000001 ] ──(as u8)──▶ [ 00000001 ] (1)
+```
+
+#### Cast Outcome Table
+
+| Expression | Source → Target | Behavior | Result |
+| ---------- | --------------- | -------- | ------ |
+| `38_u8 as u16` | Smaller → Larger | Zero-extends (unsigned) / Sign-extends (signed) | `38` |
+| `257_u16 as u8` | Larger → Smaller | Truncates upper bits | `1` |
+| `9.9_f64 as i32` | Float → Int | Truncates toward zero | `9` |
+| `true as u8` | `bool` → Int | `false` → `0`, `true` → `1` | `1` |
+
+---
+
+### 7. Error Propagation Operator (`?`)
+
+#### Symbol
+
+| Operator | Symbol | Meaning | Example |
+| -------- | ------ | ------- | ------- |
+| Try / Propagate | `?` | Unwraps `Ok(v)` / `Some(v)`, or returns `Err(e)` / `None` early from the function | `let n = text.parse::<i32>()?;` |
+
+#### Diagram
+
+```text
+expr? ──┬── Ok(val) / Some(val) ──▶ unwraps to `val` and continues
+        └── Err(e)  / None      ──▶ returns Err(e) / None from current fn
+```
+
+#### Truth / Outcome Table
+
+| Input Value | Result of `expr?` | Function Continues? |
+| ----------- | ----------------- | :-----------------: |
+| `Ok(42)` | Evaluates to `42` | Yes |
+| `Err(e)` | Returns `Err(e)` early | No |
+| `Some(42)` | Evaluates to `42` | Yes |
+| `None` | Returns `None` early | No |
+
+---
+
+### 8. Path, Access, Call, Macro & Closure Symbols
+
+#### Symbols
+
+| Operator / Symbol | Name | Meaning | Example |
+| ----------------- | ---- | ------- | ------- |
+| `::` | Path Separator | Accesses modules, types, or associated items | `i8::MAX`, `std::any::type_name` |
+| `::<T>` | Turbofish | Explicitly specifies generic type parameters | `"42".parse::<i32>()` |
+| `.` | Member Access | Accesses struct fields, tuple fields, or methods | `tuple.0`, `s.len()` |
+| `[]` | Indexing / Slicing | Accesses element(s) by index or range | `arr[0]`, `&arr[1..3]` |
+| `()` | Call / Grouping | Calls a function, groups expressions, or creates a tuple | `add(1, 2)`, `(1, 2)` |
+| `!` | Macro Invocation | Expands a macro (not logical/bitwise NOT when after a name) | `println!("Hi")`, `assert_eq!(a, b)` |
+| `\|args\| expr` | Closure | Defines an anonymous function | `let add = \|a, b\| a + b;` |
+
+#### Diagram (Syntax Anatomy)
+
+```text
+   std::str::FromStr::from_str::<i32>("42")?
+   └─┬─┘ └───┬──┘     └───┬──┘ └──┬─┘ └─┬─┘│
+   module   type       method  turbofish arg try/unwrap
+
+   vec[1..3].len()
+   └┬┘└─┬──┘ └┬─┘
+  slice range method call
+```
+
+---
+
+### 9. Operator Precedence (Highest to Lowest)
+
+| Priority | Category | Operators |
+| :------: | -------- | --------- |
+| 1 (Highest) | Paths, Calls, Fields, Index, Try | `::`, `.`, `()`, `[]`, `?` |
+| 2 | Unary Operators | `-` (negate), `!` (NOT), `*` (deref), `&`, `&mut` |
+| 3 | Type Cast | `as` |
+| 4 | Multiplicative | `*`, `/`, `%` |
+| 5 | Additive | `+`, `-` |
+| 6 | Bitwise Shift | `<<`, `>>` |
+| 7 | Bitwise AND | `&` |
+| 8 | Bitwise XOR | `^` |
+| 9 | Bitwise OR | `\|` |
+| 10 | Comparison | `==`, `!=`, `<`, `>`, `<=`, `>=` |
+| 11 | Logical AND | `&&` |
+| 12 | Logical OR | `\|\|` |
+| 13 | Ranges | `..`, `..=` |
+| 14 (Lowest) | Assignment & Closures | `=`, `+=`, `-=`, `*=`, `/=`, `%=`, `&=`, `\|=`, `^=`, `<<=`, `>>=`, `\|..\|` |
+
+
