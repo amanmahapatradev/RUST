@@ -1,5 +1,5 @@
 // mut is used to make the variable as mutable
-fn main() {
+pub fn main() {
     let mut x = 1;
     x += 2; // 3
 

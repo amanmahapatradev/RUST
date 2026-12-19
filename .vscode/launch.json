@@ -5,7 +5,7 @@
       "name": "Rust: Debug Active File (CodeLLDB)",
       "type": "lldb",
       "request": "launch",
-      "program": "${fileDirname}\\${fileBasenameNoExtension}.exe",
+      "program": "${workspaceFolder}\\target\\active_run.exe",
       "args": [],
       "cwd": "${fileDirname}",
       "preLaunchTask": "Rust: Build Debug Active File"

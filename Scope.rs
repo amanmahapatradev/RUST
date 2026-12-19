@@ -1,5 +1,5 @@
 // Scope is the range within the program for which the item is valid
-fn main(){
+pub fn main(){
     let x : i32 = 10;
     let y: i32 = 5;
     {
