@@ -417,4 +417,11 @@ expr? ──┬── Ok(val) / Some(val) ──▶ unwraps to `val` and continu
 | 13 | Ranges | `..`, `..=` |
 | 14 (Lowest) | Assignment & Closures | `=`, `+=`, `-=`, `*=`, `/=`, `%=`, `&=`, `\|=`, `^=`, `<<=`, `>>=`, `\|..\|` |
 
-
+# Basic Types Recape
+-> Char: Single character of size 4bytes
+-> Bool: Boolean value of true or false of size 1byte
+-> Unit: Empty tuple of size 0 bytes, used to return "nothing" in expressions or functions
+-> Statement:
+    - Instructions that perform some action but do not produce a value 
+    - Function definations are statements as well as code that ends with ";" (usually)
+  - e.g : Evaluate to a resultant value 
