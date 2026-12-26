@@ -501,5 +501,65 @@ STEPS -> (1) add_numbers()    main()
 -> Allocating on the heap is slower than Pushing to stack 
 -> Accessing data on the heap is also slower, as it has to be accessed using a pointer which pointer which points to an address
 
-
 # The String Type
+-> All types converted so far were fixed size
+-> String is mutable
+-> String size can change at runtime 
+-> String stored on the stack with a pointer to the heap 
+-> Value of String is stored on the heap 
+
+// let s1 = String::from("hello");
+
+Name    | Value    index | Value       # ptr: Pointer to data stored on the heap
+ptr     |      |--> 0    |   h         # len: Data size in bytes
+len     |   5  |    1    |   e         # capacity: Total amount of memory received from the allocator
+capacity|   5  |    2    |   l
+                    3    |   l         Size of s1 will be 24bytes 3*8 bytes(usize)
+                    4    |   o 
+
+# Copy vs Move 
+-> Scalar values with fixed sizes (all types we converted at the beginning) will automatically get copied in the stack, copying here is cheap
+
+-> Dynamically sized data won't get copied, but moved, copying would be too expensive
+
+let x = 5;
+let y = x;
+
+Here, the integer value of variable x will get copied into y and both variables are usable , because i32 value has been copied -> i32 is fixed!
+
+let s1 = String::from("hello");
+let s2 = s1;
+
+As s1 is just a pointer to data on the heap just the pointer will get copied into s2,NOT the whole data on the heap!
+
+-------------------------------
+let s1 = String::from("hello");
+let s2 = s1;
+-------------------------------
+
+        s1                   s2                  Index  |  Value 
+name     | value     name     | value               0   |    h
+ptr      |   a       ptr      |   a                 1   |    e
+len      |   5       len      |   5                 2   |    l
+capacity |   5       capacity |   5                 3   |    l 
+                                                    4   |    o 
+-> s1 and s2 point to the same location in heap memory 
+-> This rule violate the second rule which says that there can only be ONE owner at a time 
+-> So, the first variable s1 will be dropped and cann't be used after assigning it to s2, to avoid dangling pointers
+
+# Deep Copy 
+
+let s1 = String::from("hello");
+let s2 = s1.clone();
+
+println!("s1 = {}, s2 = {}", s1, s2);
+
+          s1                                                  s2
+  name     |  value       index | value              name     |  value            index  |   value 
+  ptr      |    a    --->   0   |   h                ptr      |    a                0    |     h  
+  len      |    5           1   |   e                len      |    5                1    |     e  
+  capacity |    5           2   |   l                capacity |    5                2    |     l 
+                            3   |   l                                               3    |     l 
+                            4   |   o                                               4    |     o  
+# Ownership And functions
+
