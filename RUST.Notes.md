@@ -425,3 +425,58 @@ expr? ──┬── Ok(val) / Some(val) ──▶ unwraps to `val` and continu
     - Instructions that perform some action but do not produce a value 
     - Function definations are statements as well as code that ends with ";" (usually)
   - e.g : Evaluate to a resultant value 
+
+## Basic Types - Recap 
+
+# functions:
+  -> Block of reusable code that performs a specific tasks
+  -> Can take arguments, processes those inputs and returns a result
+
+# Diverging Functions:
+  -> Never returns to the celler
+  -> e.g. panic, ,looping forever, quitting the program
+
+# Ownership
+  -> Rust's Ownership system is unique and sets it apart from other programming languages
+  -> Set of rules that govern memory menagement
+  -> Rules are enforced at compile time
+  -> If any of the rules are violated, the propgram won't compile
+
+# Three Rules of Ownership 
+1.Each value in Rust has an owner
+2.There can be one owner at a time 
+3.When the owner goes out of scope, the value will be dropped
+## OWNER : The owner of a value is the variable or data structure that holds it and is responsible for allocating and freezing the memory used to store the data
+
+# Scope 
+-> Range with in a program for which an item is valid
+## Global scope:
+    -> Accessible throughout the entire program
+## Local scope:
+    -> Accessible only within particular function or block of code 
+    -> Not accessible outside of that function or block
+
+<!-- Exmple of Scope -->
+{                       // s is not valid here, it's not yet declared
+  let s = "hello";      // s is valid from this point forward
+
+  // do stuff with s
+}                       // This cope is not not over , and s is no longer valid 
+
+-> When s comes into scope, it is valid.
+-> It remains avlid until it goes out of scope.
+-> General Rules: Scope ends where block of code ends (curly brackets)
+
+# MEMORY
+-> Component in a computer to store data and instructions for the processer to execute
+-> Random Access Memory (RAM) is volatile, when power turned off all contects are lost.
+-> Two types of regions in the RAM used by a program at runtime: Stack and Heap memory
+
+## Stack Memory:
+-> Last In First Out (LIFO)
+-> All data stored on the stack must have a known, fixed size(like integers, floats, char, bool, etc.....)
+-> Pushing to the stack in faster tham allocating on the heap, because the location for new data is always at the top of the stack
+-> Types of unknown size will get allocated to the heap and a pointer to the value is pushed to the stack, because a pointer is fixed size (usize) 
+
+
+
