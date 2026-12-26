@@ -478,5 +478,28 @@ expr? ──┬── Ok(val) / Some(val) ──▶ unwraps to `val` and continu
 -> Pushing to the stack in faster tham allocating on the heap, because the location for new data is always at the top of the stack
 -> Types of unknown size will get allocated to the heap and a pointer to the value is pushed to the stack, because a pointer is fixed size (usize) 
 
+e.g.
+fn main () {
+  let x = 42;
+  let y = 10;
+  let z = add_numbers(x,y);
+
+  println!("This result is {}", z);
+}
+
+fn add_numbers(a: i32, b:i32) -> i32 {
+  let c = a + b ;
+  c 
+}
+
+STEPS -> (1) add_numbers()    main() 
+              a, b, c          x, y, z
+
+## Heap Memory
+-> Data of no known, fixed size belongs on the heap
+-> Allocating data on the heap will return a pointer (an address to location where data has been allocated)
+-> Allocating on the heap is slower than Pushing to stack 
+-> Accessing data on the heap is also slower, as it has to be accessed using a pointer which pointer which points to an address
 
 
+# The String Type
