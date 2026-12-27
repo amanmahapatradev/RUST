@@ -563,3 +563,139 @@ println!("s1 = {}, s2 = {}", s1, s2);
                             4   |   o                                               4    |     o  
 # Ownership And functions
 
+-> Passing a value to a function follows the **exact same rules as variable assignment** (`let y = x;`):
+  - **Fixed-size (`Copy`) types** (`i32`, `f64`, `bool`, `char`, etc.) are **copied** on the stack → still valid in the caller
+  - **Heap-allocated (non-`Copy`) types** (`String`, `Vec<T>`, etc.) are **moved** into the function → no longer valid in the caller unless returned back
+
+---
+
+## 1. Passing Values to Functions (Move vs Copy)
+
+```rust
+fn main() {
+    let s = String::from("hello"); // s comes into scope (owns heap data)
+    takes_ownership(s);            // s's value MOVES into the function
+                                   // s is no longer valid here!
+
+    // println!("{}", s);          // ERROR: borrow of moved value: `s`
+
+    let x = 5;                     // x comes into scope (i32 implements Copy)
+    makes_copy(x);                 // x is COPIED into the function
+    println!("x is still: {}", x); // OK! x is still valid here
+} // x goes out of scope. s was already moved, so nothing extra happens for s.
+
+fn takes_ownership(some_string: String) { // some_string comes into scope
+    println!("{}", some_string);
+} // some_string goes out of scope and `drop` frees the heap memory
+
+fn makes_copy(some_integer: i32) {        // some_integer comes into scope
+    println!("{}", some_integer);
+} // some_integer goes out of scope (stack value popped; nothing special happens)
+```
+
+### Diagram (Move vs Copy in Function Calls)
+
+```text
+1. Move (String):
+    main()                        takes_ownership()              Heap
+    s [INVALID after move]  ───▶  some_string [ptr, len, cap] ──▶ "hello"
+                                  (dropped & freed at `}`)
+
+2. Copy (i32):
+    main()                        makes_copy()
+    x [ 5 ] (still valid!)  ───▶  some_integer [ 5 ] (independent copy on stack)
+```
+
+---
+
+## 2. Returning Values & Ownership
+
+-> Returning a value from a function **transfers ownership back** to the caller
+
+```rust
+fn main() {
+    let s1 = gives_ownership();         // gives_ownership moves its return value into s1
+
+    let s2 = String::from("hello");     // s2 comes into scope
+    let s3 = takes_and_gives_back(s2);  // s2 is moved into the function,
+                                        // which moves its return value into s3
+    // s2 is no longer valid here!
+    println!("s1 = {}, s3 = {}", s1, s3);
+} // s3 and s1 go out of scope and are dropped. s2 was moved, so nothing happens.
+
+fn gives_ownership() -> String {
+    let some_string = String::from("yours"); // some_string comes into scope
+    some_string                              // returned & moved out to caller
+}
+
+fn takes_and_gives_back(a_string: String) -> String {
+    a_string                                 // returned & moved back out to caller
+}
+```
+
+### Ownership Flow Diagram
+
+```text
+gives_ownership()                    main()                    takes_and_gives_back()
+some_string ("yours") ───move───▶    s1 (owner of "yours")
+                                      s2 (owner of "hello") ───move───▶ a_string ("hello")
+                                      s3 (owner of "hello") ◀──move───  a_string ("hello")
+```
+
+-> Notice: `s2` is moved **in** and can no longer be used; `s3` receives the ownership **back**.
+
+---
+
+## 3. Returning Multiple Values (Using a Tuple)
+
+-> If a function needs to use a `String` **and** let the caller keep using it without borrowing, you can return ownership along with extra data in a tuple:
+
+```rust
+fn main() {
+    let s1 = String::from("hello");
+    let (s2, len) = calculate_length(s1);
+
+    println!("The length of '{}' is {}.", s2, len);
+}
+
+fn calculate_length(s: String) -> (String, usize) {
+    let length = s.len(); // len() returns the length of a String
+    (s, length)           // return BOTH ownership of s and its length
+}
+```
+
+```text
+s1 ("hello") ──move──▶ calculate_length(s) ──returns (s, 5)──▶ s2 ("hello"), len (5)
+```
+
+-> Doing this for every function is tedious — that's why Rust introduces **References & Borrowing (`&T`)** to let a function use a value *without* taking ownership:
+
+```rust
+fn calculate_length(s: &String) -> usize { // borrows s, does NOT own it
+    s.len()
+}
+```
+
+---
+
+## Summary Table: Functions & Ownership
+
+| Pattern | Example Call | Happens to Caller's Variable | Where Memory Is Freed |
+| ------- | ------------ | ---------------------------- | --------------------- |
+| **Pass `Copy` type** | `makes_copy(x)` (`i32`) | Copied — still usable | Caller's stack frame |
+| **Pass `Move` type** | `takes_ownership(s)` (`String`) | Moved — **invalid** in caller | End of callee function (`}`) |
+| **Return new value** | `let s1 = gives_ownership();` | Caller becomes the owner | End of caller scope (`}`) |
+| **Move in & return** | `let s3 = takes_and_gives_back(s2);` | `s2` invalid; `s3` owns value | End of caller scope (`}`) |
+| **Clone before call** | `takes_ownership(s.clone());` | Deep copy moved; `s` still usable | Both freed in their own scopes |
+| **Borrow (reference)** | `use_string(&s)` | Borrowed — `s` still owns & stays usable | End of caller scope (`}`) |
+
+# Preventing Issues 
+-> Ownership prevents memory safety issues:
+    - Danging pointers
+    - Double-free 
+      - Trying to free memory that has already been freed 
+    - Memory leaks
+      - Not freeing memory that should have been freed
+      
+
+
