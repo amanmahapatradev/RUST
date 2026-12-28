@@ -697,5 +697,239 @@ fn calculate_length(s: &String) -> usize { // borrows s, does NOT own it
     - Memory leaks
       - Not freeing memory that should have been freed
       
+# Borrowing
+-> Way of temporarily access data without talking ownership of it 
+-> When Borrowing, you're talking a reference (pointer) to the datam not the data itself
+-> Preventation of dangling pointers and data races
+-> Data can be borrowerd immutabely and mutaly
+-> There are certain rules when borrowing which we have to comply with, otherwise the program wouldn't complile
+## Rules of References 
+1. At any given time, you can have either one mutable reference or any number of immutable references 
+2. References must always be valid 
 
+---
 
+## Examples of References (Code & Diagrams)
+
+### 1. Immutable Reference (`&T`) — Read-Only Borrow
+
+-> Passing `&s1` lets `calculate_length` **read** `s1` without taking ownership, so `s1` is still valid afterward.
+
+```rust
+fn main() {
+    let s1 = String::from("hello"); // s1 owns "hello"
+    let len = calculate_length(&s1); // borrow s1 immutably (no move!)
+
+    println!("The length of '{}' is {}.", s1, len); // s1 is still valid!
+}
+
+fn calculate_length(s: &String) -> usize { // s is a reference to a String
+    s.len()
+} // s goes out of scope, but does NOT drop what it refers to (it doesn't own it)
+```
+
+#### Memory Diagram
+
+```text
+   calculate_length()          main()                          Heap
+   ┌───────────────┐           ┌────────────────────┐          ┌───┬───┬───┬───┬───┐
+   │ s (ptr)  ─────┼──────────▶│ s1                 │          │ h │ e │ l │ l │ o │
+   └───────────────┘           │   ptr  ────────────┼─────────▶└───┴───┴───┴───┴───┘
+    (&String, borrows)         │   len: 5           │            0   1   2   3   4
+                               │   capacity: 5      │
+                               └────────────────────┘
+```
+
+---
+
+### 2. Multiple Immutable References (Allowed)
+
+-> You can have **any number** of immutable references (`&T`) at the same time because none of them can modify the data.
+
+```rust
+fn main() {
+    let s = String::from("hello");
+
+    let r1 = &s; // OK
+    let r2 = &s; // OK (multiple readers allowed)
+    println!("{} and {}", r1, r2);
+}
+```
+
+```text
+   r1 (&s) ──┐
+             ├──▶  s [ptr, len, cap] ──▶ "hello"  (read-only, safe!)
+   r2 (&s) ──┘
+```
+
+---
+
+### 3. Mutable Reference (`&mut T`) — Read & Modify
+
+-> To modify a borrowed value, **both** the owner (`let mut s`) and the reference (`&mut s`) must be marked `mut`.
+
+```rust
+fn main() {
+    let mut s = String::from("hello");
+    change(&mut s); // exclusive mutable borrow
+
+    println!("{}", s); // prints: hello, world
+}
+
+fn change(some_string: &mut String) {
+    some_string.push_str(", world");
+}
+```
+
+#### Memory Diagram
+
+```text
+   change()                       main()                          Heap
+   ┌───────────────────┐          ┌────────────────────┐          ┌────────────────┐
+   │ some_string (ptr) ┼─────────▶│ mut s              │          │ "hello, world" │
+   └───────────────────┘          │   ptr  ────────────┼─────────▶│ (mutated!)     │
+    (&mut String, ONLY 1 allowed) │   len: 12          │          └────────────────┘
+                                  └────────────────────┘
+```
+
+---
+
+### 4. Rule 1 in Action: Avoiding Conflicts (and Borrow Scopes)
+
+-> You **cannot** have two `&mut` references active at the same time, and you **cannot** mix `&` and `&mut` while the immutable references are still being used.
+
+```rust
+fn main() {
+    let mut s = String::from("hello");
+
+    let r1 = &s; // immutable borrow starts
+    let r2 = &s; // another immutable borrow (OK)
+    println!("{} and {}", r1, r2);
+    // r1 and r2 are NOT used after this line -> their borrows END here!
+
+    let r3 = &mut s; // OK! No active immutable borrows remain
+    r3.push_str("!");
+    println!("{}", r3);
+}
+```
+
+```rust
+// ❌ COMPILE ERROR: two mutable borrows active at once
+let mut s = String::from("hello");
+let r1 = &mut s;
+let r2 = &mut s; // ERROR: cannot borrow `s` as mutable more than once at a time
+println!("{}, {}", r1, r2);
+```
+
+#### Timeline Diagram (Non-Lexical Lifetimes)
+
+```text
+let mut s = String::from("hello");
+let r1 = &s;                  ┐
+let r2 = &s;                  │ immutable borrows active (read-only)
+println!("{} and {}", r1, r2);┘ ← last use: r1 & r2 end here!
+
+let r3 = &mut s;              ┐
+r3.push_str("!");             │ exclusive mutable borrow active (safe!)
+println!("{}", r3);           ┘
+```
+
+---
+
+### 5. Rule 2 in Action: Dangling Reference (Prevented)
+
+-> A reference must **never** outlive the data it points to.
+
+```rust
+// ❌ COMPILE ERROR: missing lifetime / dangling reference
+fn dangle() -> &String {
+    let s = String::from("hello"); // s is created inside dangle()
+    &s                             // returning a reference to s...
+} // ...but s is DROPPED here! Reference would point to freed memory!
+
+// ✅ FIX: Return ownership directly instead of a reference
+fn no_dangle() -> String {
+    let s = String::from("hello");
+    s // ownership moves out to caller; nothing is dropped early
+}
+```
+
+#### Diagram
+
+```text
+❌ dangle():
+   return &s [ptr] ──▶ [FREED HEAP MEMORY]   (blocked by compiler!)
+
+✅ no_dangle():
+   s ("hello") ──move──▶ caller owns "hello" (memory stays valid!)
+```
+
+---
+
+### Summary Table: References
+
+| Syntax | Type | Read? | Modify? | Multiple Active? | Takes Ownership? |
+| ------ | ---- | :---: | :-----: | :--------------: | :--------------: |
+| `&x` | Immutable Reference | Yes | No | Yes (unlimited) | No |
+| `&mut x` | Mutable Reference | Yes | Yes | No (only 1) | No |
+| `x` (by value) | Owned Value | Yes | If `mut` | Only 1 owner | Yes (moves / copies) |
+
+EXAMPLES ------> 
+# Borrowing Rules
+  ```Rust ❌
+  let mut s = String::from("hello");
+
+  let r1 = &mut s;
+  let r1 = &mut s;
+
+  println!("{},{}",r1,r2);
+  ```
+-> This rule violate the first rule of borrowing , which says that we can only have ONE mutable reference to the same data at a time!
+
+  ```Rust ✅
+  let mut s = String::from("hello");
+  {
+    let r1 = &mut s;
+  } // r goes out of scope here, so we can make a new reference waith no problems.
+  ```
+  ```Rust ❌
+  let mut s = String::from("hello");
+
+  let r1 = &s;
+  let r2 = &s;
+  let r3 = &mut &s;
+
+  println!("{},{} and {}",r1,r2,r3);
+  ```
+-> This would violate the first rule of borrowing, which says that we can either have any number of immutable reference or one single mutable references
+
+  ```Rust ✅
+  let mut s = String::from("hello");
+
+  let r1 = &s;
+  let r2 = &s;
+  println!("{} and {}", r1, r2);
+  // Violates r1 and r2 will not be used after this point
+  ```
+## Example Dangling References
+
+  ```Rust ❌
+  fn main () {
+    let reference_to_nothing = dangle();
+  }
+
+  fn dangle() -> &String {
+    let s = String::from("hello");
+
+    &s
+  } 
+  ```
+-> This will violate the second rule which states that references must ALWAYS be valid
+
+  ```Rust ✅
+  fn no_dangle() -> String {
+    let s = String::from("hello")
+
+    s
+  }
+  ```
