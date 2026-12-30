@@ -933,3 +933,61 @@ EXAMPLES ------>
     s
   }
   ```
+### String vs &str
+-> A String is a heap-allocated string type that owns its conents and is mutable .
+-> A &str is an immutable sequence os UTF-8 bytes in memory, it does not own the underlying data and is immutabe.
+-> Think of &str s a view on a sequence of characters (stored as UTF-8 bytes) in memory .
+-> Use &str if you just want to a view of a string .
+-> &str is more lightweight and efficent than String
+-> Use String if you need to own tha data and be able to mutable it .
+
+### String Literal
+-> A string literal is a sequence of characters enclosed in double quotes(")
+-> Fixed size,compile-time known sequence of UTF-8 bytes .
+-> The type is '&' static str , which indicates the data is stored in static storage, meaning it is throughout the entire lifetime of the program.
+-> The data is hardcorded into the executable and stored in read-only memory, meaning they are immutable .
+
+## Example of String slice :->
+
+```RUST
+let s = String::from("hello world");
+
+let hello = &s[0..5];
+let world = &s[6..11];
+```
+-> The string slice world points to a sequence of characters stored on the heap.
+
+
+
+          s
+    name      Value                           Index         value
+  ptr         a --------------------------->    0             h
+  len         11                                1             e 
+  capacity    11                                2             l 
+                                                3             l 
+        world                                   4             o
+    name     Value                              5             
+    ptr        a ---------------------------->  6             w
+    len        11                               7             o
+                                                8             r
+                                                9             l
+                                                10            d
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
